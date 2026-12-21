@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel — Campus Connect ABESEC</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>Admin Control Panel</h1>
+          <p>
+            Update ABESEC club rosters, leadership, social links, upcoming/previous events, winners
+            podiums, and view registered students.
+          </p>
+        </div>
+        <span class="badge badge-technical">Admin Access Verified</span>
+      </div>
+
+      <!-- KPI Overview -->
+      <section class="grid grid-4 section" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-clubs">0</div>
+          <div class="kpi-lbl">Total Clubs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-upcoming">0</div>
+          <div class="kpi-lbl">Upcoming Events</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-previous">0</div>
+          <div class="kpi-lbl">Previous Events</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-students">0</div>
+          <div class="kpi-lbl">Students</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpi-registrations">0</div>
+          <div class="kpi-lbl">Registrations</div>
+        </div>
+      </section>
+
+      <!-- Admin Tabs -->
+      <div class="filter-bar">
+        <div class="tabs" id="admin-tabs">
+          <button type="button" class="tab-btn active" data-tab="clubs">Clubs Manager</button>
+          <button type="button" class="tab-btn" data-tab="events">Events &amp; Winners</button>
+          <button type="button" class="tab-btn" data-tab="registrants">Registrations Viewer</button>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 1: CLUBS MANAGER ================= -->
+      <section id="section-clubs">
+        <div class="section-head">
+          <h2>Manage ABESEC Clubs</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="new-club-btn">+ Add New Club</button>
+        </div>
+
+        <!-- Add / Edit Club Form Panel -->
+        <div class="admin-form-panel hidden" id="club-form-panel">
+          <h3 id="club-form-title" style="margin-bottom:16px;">Add New Club</h3>
+          <form id="admin-club-form">
+            <input type="hidden" id="club-id" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-name">Club Name *</label>
+                <input type="text" id="club-name" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="club-category">Category *</label>
+                <select id="club-category" class="select" required>
+                  <option value="Technical">Technical</option>
+                  <option value="Cultural">Cultural</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Social Service">Social Service</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="club-tagline">Tagline</label>
+              <input type="text" id="club-tagline" class="input" />
+            </div>
+
+            <div class="form-group">
+              <label for="club-description">Description</label>
+              <textarea id="club-description" class="textarea"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-tags">Interest Tags (comma-separated)</label>
+                <input type="text" id="club-tags" class="input" placeholder="coding,ai-ml,design" />
+              </div>
+              <div class="form-group">
+                <label for="club-email">Contact Email</label>
+                <input type="email" id="club-email" class="input" placeholder="club@abes.ac.in" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-faculty">Faculty Coordinator(s)</label>
+                <input type="text" id="club-faculty" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="club-head">Student Head / President</label>
+                <input type="text" id="club-head" class="input" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-website">Website URL</label>
+                <input type="url" id="club-website" class="input" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label for="club-instagram">Instagram URL</label>
+                <input type="url" id="club-instagram" class="input" placeholder="https://instagram.com/..." />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-linkedin">LinkedIn URL</label>
+                <input type="url" id="club-linkedin" class="input" placeholder="https://linkedin.com/..." />
+              </div>
+              <div class="form-group">
+                <label for="club-recruitment">Recruitment Info</label>
+                <input type="text" id="club-recruitment" class="input" placeholder="Annual recruitment drive..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="club-core-team">Core Team Members (JSON array of { "name", "role" })</label>
+              <textarea id="club-core-team" class="textarea" style="font-family:monospace; font-size:0.82rem;"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="club-other-platforms">Other Platforms (JSON array of { "platform", "url" })</label>
+                <textarea id="club-other-platforms" class="textarea" style="font-family:monospace; font-size:0.82rem;"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="club-achievements">Achievements (JSON array of strings)</label>
+                <textarea id="club-achievements" class="textarea" style="font-family:monospace; font-size:0.82rem;"></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Save Club</button>
+              <button type="button" class="btn btn-secondary" id="cancel-club-form">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Club Name &amp; Slug</th>
+                <th>Category</th>
+                <th>Student Head</th>
+                <th>Members</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-clubs-tbody">
+              <tr><td colspan="5" style="text-align:center;">Loading clubs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: EVENTS & WINNERS ================= -->
+      <section id="section-events" class="hidden">
+        <div class="section-head">
+          <h2>Manage Events &amp; Winners</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="new-event-btn">+ Add New Event</button>
+        </div>
+
+        <!-- Add / Edit Event Form Panel -->
+        <div class="admin-form-panel hidden" id="event-form-panel">
+          <h3 id="event-form-title" style="margin-bottom:16px;">Add New Event</h3>
+          <form id="admin-event-form">
+            <input type="hidden" id="event-id" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="event-title">Event Title *</label>
+                <input type="text" id="event-title" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="event-club-id">Hosting Club *</label>
+                <select id="event-club-id" class="select" required></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="event-category">Category *</label>
+                <select id="event-category" class="select" required>
+                  <option value="Technical">Technical</option>
+                  <option value="Cultural">Cultural</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Social Service">Social Service</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="event-status">Status *</label>
+                <select id="event-status" class="select" required>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="previous">Previous</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="event-date">Event Date &amp; Time *</label>
+                <input type="datetime-local" id="event-date" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="event-venue">Venue</label>
+                <input type="text" id="event-venue" class="input" placeholder="Raman Block Auditorium" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="event-prize">Prize Pool (Optional)</label>
+                <input type="text" id="event-prize" class="input" placeholder="₹15,000+" />
+              </div>
+              <div class="form-group">
+                <label for="event-ext-link">External Registration Link (Optional)</label>
+                <input type="url" id="event-ext-link" class="input" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="event-description">Event Description</label>
+              <textarea id="event-description" class="textarea"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="event-winners">
+                Event Winners / Highlights JSON (for previous events)
+              </label>
+              <textarea id="event-winners" class="textarea" style="font-family:monospace; font-size:0.82rem;"></textarea>
+              <div class="form-hint">
+                Format: <code>[{"position":"1st Place","name":"Team Alpha","branch_or_team":"CSE 2nd Year"}]</code>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Save Event</button>
+              <button type="button" class="btn btn-secondary" id="cancel-event-form">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event &amp; Venue</th>
+                <th>Club</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-events-tbody">
+              <tr><td colspan="6" style="text-align:center;">Loading events...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 3: REGISTRATIONS VIEWER ================= -->
+      <section id="section-registrants" class="hidden">
+        <div class="section-head">
+          <h2>Event Registrations Viewer</h2>
+        </div>
+
+        <div class="filter-bar">
+          <div style="flex:1; min-width:240px;">
+            <label for="reg-event-select" style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:6px; color:var(--muted);">
+              Choose Event
+            </label>
+            <select id="reg-event-select" class="select">
+              <option value="">-- Select an Event --</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="reg-event-meta" class="form-hint" style="margin-bottom:12px;">
+          Select an event above to view registered students.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Branch</th>
+                <th>Year</th>
+                <th>Ticket Code</th>
+                <th>Registered At</th>
+              </tr>
+            </thead>
+            <tbody id="admin-reg-tbody">
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--muted);">No event selected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

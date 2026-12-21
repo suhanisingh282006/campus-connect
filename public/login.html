@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login &amp; Signup — Campus Connect ABESEC</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div style="text-align:center; margin-bottom:20px;">
+            <h1 style="font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;">
+              Campus Connect ABESEC
+            </h1>
+            <p style="color:var(--muted); font-size:0.92rem; margin-top:4px;">
+              Sign in to join clubs, get recommendations, and download QR passes
+            </p>
+          </div>
+
+          <!-- Login / Signup Toggle -->
+          <div class="auth-switch">
+            <button type="button" id="tab-login" class="active">Login</button>
+            <button type="button" id="tab-signup">Student Signup</button>
+          </div>
+
+          <div id="auth-alert" class="alert hidden"></div>
+
+          <!-- LOGIN FORM -->
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input
+                type="email"
+                id="login-email"
+                class="input"
+                placeholder="you@abes.ac.in"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input
+                type="password"
+                id="login-password"
+                class="input"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+          </form>
+
+          <!-- SIGNUP FORM -->
+          <form id="signup-form" class="hidden">
+            <div class="form-group">
+              <label for="signup-name">Full Name</label>
+              <input
+                type="text"
+                id="signup-name"
+                class="input"
+                placeholder="e.g., Priya Verma"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email">College / Personal Email</label>
+              <input
+                type="email"
+                id="signup-email"
+                class="input"
+                placeholder="name@abes.ac.in"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-password">Password</label>
+              <input
+                type="password"
+                id="signup-password"
+                class="input"
+                placeholder="Minimum 6 characters"
+                minlength="6"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="signup-branch">Branch</label>
+                <select id="signup-branch" class="select" required>
+                  <option value="">Select Branch</option>
+                  <option value="CSE">CSE</option>
+                  <option value="CSE-DS">CSE-DS</option>
+                  <option value="CSE-AIML">CSE-AIML</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="EN">EN</option>
+                  <option value="ME">ME</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="signup-year">Year</label>
+                <select id="signup-year" class="select" required>
+                  <option value="">Select Year</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Your Interests (Optional — powers Club Recommendations)</label>
+              <div class="checkbox-grid" id="signup-interests"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Student Account</button>
+          </form>
+
+          <!-- Demo Credentials Quick Fill -->
+          <div class="demo-box">
+            <strong>Quick Demo Logins:</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button type="button" id="fill-student-btn" class="btn btn-secondary btn-sm">
+                Fill Student (student@abes.ac.in)
+              </button>
+              <button type="button" id="fill-admin-btn" class="btn btn-secondary btn-sm">
+                Fill Admin (admin@abes.ac.in)
+              </button>
+            </div>
+            <div class="form-hint" style="margin-top:8px;">
+              Student: <code>Student@123</code> · Admin: <code>Admin@123</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campus Connect — ABESEC All-in-One Clubs &amp; Events Hub</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <!-- Hero Banner -->
+      <section class="hero">
+        <div class="hero-content">
+          <span class="hero-pill">ABES Engineering College, Ghaziabad · Official Student Hub</span>
+          <h1>One Campus. Every Club. Every Opportunity.</h1>
+          <p>
+            Discover all 27 active ABESEC technical chapters, cultural societies, sports teams, and
+            social service initiatives. Track upcoming events, get personalized club matches, and
+            grab instant QR event passes.
+          </p>
+          <div class="hero-actions">
+            <a href="clubs.html" class="btn btn-white">Explore 27 Clubs →</a>
+            <a href="events.html" class="btn btn-ghost-white">Browse Events</a>
+            <a href="login.html?mode=signup" class="btn btn-ghost-white">Create Student Account</a>
+          </div>
+        </div>
+
+        <div class="hero-stats" id="home-stats">
+          <div class="stat-glass">
+            <div class="stat-val" id="stat-clubs">27</div>
+            <div class="stat-lbl">Active ABESEC Clubs</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-val" id="stat-upcoming">9</div>
+            <div class="stat-lbl">Upcoming Events</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-val" id="stat-previous">12</div>
+            <div class="stat-lbl">Previous Highlights</div>
+          </div>
+          <div class="stat-glass">
+            <div class="stat-val" id="stat-regs">1</div>
+            <div class="stat-lbl">QR Passes Issued</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personalized Club Recommendations (Shown when logged in) -->
+      <section class="section hidden" id="home-recommendations-section">
+        <div class="section-head">
+          <div>
+            <h2>Recommended Clubs For You</h2>
+            <p>Rule-based matches tailored to the interests on your student profile</p>
+          </div>
+          <a href="profile.html" class="btn btn-secondary btn-sm">Edit Interests →</a>
+        </div>
+        <div class="grid grid-3" id="home-recommendations-grid"></div>
+      </section>
+
+      <!-- Quick Category Filter Cards -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Explore by Domain</h2>
+            <p>Jump straight into the ABESEC clubs that match your passion</p>
+          </div>
+          <a href="clubs.html" class="btn btn-secondary btn-sm">View Full Directory</a>
+        </div>
+
+        <div class="grid grid-4">
+          <a href="clubs.html?category=Technical" class="quick-cat-card">
+            <div>
+              <span class="badge badge-technical">Technical</span>
+              <h3 style="margin-top:8px; font-size:1.05rem;">Coding, AI &amp; E-Cell</h3>
+            </div>
+            <div class="quick-cat-count" id="cat-count-technical">13</div>
+          </a>
+
+          <a href="clubs.html?category=Cultural" class="quick-cat-card">
+            <div>
+              <span class="badge badge-cultural">Cultural</span>
+              <h3 style="margin-top:8px; font-size:1.05rem;">Arts, Drama &amp; MUN</h3>
+            </div>
+            <div class="quick-cat-count" id="cat-count-cultural">7</div>
+          </a>
+
+          <a href="clubs.html?category=Sports" class="quick-cat-card">
+            <div>
+              <span class="badge badge-sports">Sports</span>
+              <h3 style="margin-top:8px; font-size:1.05rem;">Athletics &amp; Utsaah</h3>
+            </div>
+            <div class="quick-cat-count" id="cat-count-sports">1</div>
+          </a>
+
+          <a href="clubs.html?category=Social%20Service" class="quick-cat-card">
+            <div>
+              <span class="badge badge-social">Social Service</span>
+              <h3 style="margin-top:8px; font-size:1.05rem;">NSS, Yoga &amp; NCC</h3>
+            </div>
+            <div class="quick-cat-count" id="cat-count-social">6</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Upcoming Highlight Events -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Upcoming Campus Events</h2>
+            <p>Register now to unlock your unique scannable QR pass</p>
+          </div>
+          <a href="events.html" class="btn btn-secondary btn-sm">All Events →</a>
+        </div>
+        <div class="grid grid-3" id="home-upcoming-events">
+          <div class="skeleton-text" style="grid-column:1/-1;">Loading upcoming events...</div>
+        </div>
+      </section>
+
+      <!-- Feature Highlights -->
+      <section class="section">
+        <div class="grid grid-3">
+          <div class="card">
+            <h3 class="card-title">Instant QR Event Tickets</h3>
+            <p class="card-desc">
+              Register in one click and get a unique ticket ID + downloadable QR code pass stored
+              safely in My Tickets.
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Smart Rule-Based Matching</h3>
+            <p class="card-desc">
+              Pick interests like coding, AI/ML, robotics, dance, or photography and get transparent
+              match percentages for every ABESEC club.
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Live Admin Management</h3>
+            <p class="card-desc">
+              Club leads and admins can update student heads, core team rosters, socials, events,
+              and winners directly from the Admin Panel.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>

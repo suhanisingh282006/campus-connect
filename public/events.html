@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events Hub — Campus Connect ABESEC</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>ABESEC Events Hub</h1>
+          <p>
+            Stay updated on upcoming campus hackathons, fests, workshops, and check winners from
+            previous flagship events.
+          </p>
+        </div>
+        <span class="tag-chip" id="events-count">Loading events...</span>
+      </div>
+
+      <!-- Status Tabs + Filters -->
+      <div class="filter-bar">
+        <div class="tabs" id="event-status-tabs">
+          <button type="button" class="tab-btn active" data-status="upcoming">Upcoming Events</button>
+          <button type="button" class="tab-btn" data-status="previous">Previous Events</button>
+        </div>
+
+        <div class="search-controls">
+          <input
+            type="search"
+            id="event-search"
+            class="input"
+            placeholder="Search event, venue, or club..."
+          />
+          <select id="event-category" class="select">
+            <option value="All">All Categories</option>
+            <option value="Technical">Technical</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Sports">Sports</option>
+            <option value="Social Service">Social Service</option>
+          </select>
+          <select id="event-club" class="select">
+            <option value="">All Clubs</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Events Grid -->
+      <section class="grid grid-3" id="events-grid">
+        <div class="skeleton-text" style="grid-column:1/-1;">Loading events...</div>
+      </section>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/events.js"></script>
+  </body>
+</html>

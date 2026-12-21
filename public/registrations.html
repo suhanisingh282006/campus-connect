@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Registrations &amp; QR Tickets — Campus Connect ABESEC</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>My Registrations &amp; QR Tickets</h1>
+          <p>
+            Your unique digital event passes for ABESEC events. Download your QR PNG anytime to
+            present at the venue check-in desk.
+          </p>
+        </div>
+        <a href="events.html" class="btn btn-primary btn-sm">+ Register for More Events</a>
+      </div>
+
+      <section style="display:flex; flex-direction:column; gap:18px;" id="registrations-list">
+        <div class="skeleton-text">Loading your tickets...</div>
+      </section>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/events.js"></script>
+  </body>
+</html>

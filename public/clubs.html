@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABESEC Clubs Directory — Campus Connect</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="navbar"></header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>ABESEC Clubs Directory</h1>
+          <p>
+            Explore all 27 active technical chapters, cultural societies, sports clubs, and social
+            service initiatives at ABES Engineering College.
+          </p>
+        </div>
+        <span class="tag-chip" id="clubs-count">Loading clubs...</span>
+      </div>
+
+      <!-- Category Tabs & Search -->
+      <div class="filter-bar">
+        <div class="tabs" id="club-category-tabs">
+          <button type="button" class="tab-btn active" data-category="All">All</button>
+          <button type="button" class="tab-btn" data-category="Technical">Technical</button>
+          <button type="button" class="tab-btn" data-category="Cultural">Cultural</button>
+          <button type="button" class="tab-btn" data-category="Sports">Sports</button>
+          <button type="button" class="tab-btn" data-category="Social Service">Social Service</button>
+        </div>
+
+        <div class="search-controls">
+          <input
+            type="search"
+            id="club-search"
+            class="input"
+            placeholder="Search clubs, tags, or leads..."
+          />
+        </div>
+      </div>
+
+      <!-- Clubs Grid -->
+      <section class="grid grid-3" id="clubs-grid">
+        <div class="skeleton-text" style="grid-column:1/-1;">Loading ABESEC clubs...</div>
+      </section>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/clubs.js"></script>
+  </body>
+</html>
