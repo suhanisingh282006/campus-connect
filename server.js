@@ -33,8 +33,13 @@ if (!process.env.JWT_SECRET) {
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
-// Static frontend files serve karo (local dev; Vercel CDN serves public/ in production)
+// Static frontend files serve karo (works both locally AND on Vercel Express runtime)
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Fallback: explicitly serve index.html on root "/" in serverless environments
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // ==================== API Routes ====================
 app.use('/api/auth', authRoutes);
@@ -85,9 +90,13 @@ app.get('/api/stats', async (req, res, next) => {
 app.get('/api/health', async (req, res) => {
   try {
     await db.get('SELECT 1 AS ok');
-    res.json({ ok: true, database: db.isPostgres ? 'supabase-postgres' : 'local-sqlite' });
+    res.json({ ok: true, database: db.mode });
   } catch (err) {
-    res.status(500).json({ ok: false, error: 'Database connection failed.' });
+    res.status(err.status || 500).json({
+      ok: false,
+      database: db.mode,
+      error: err.status === 503 ? err.message : 'Database connection failed.'
+    });
   }
 });
 
@@ -99,7 +108,10 @@ app.use('/api', (req, res) => {
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Server error:', err.message);
-  res.status(err.status || 500).json({ error: 'Something went wrong on the server.' });
+  const status = err.status || 500;
+  res.status(status).json({
+    error: status === 503 ? err.message : 'Something went wrong on the server.'
+  });
 });
 
 // Start listening ONLY when executed directly (`node server.js`), NOT when imported by Vercel

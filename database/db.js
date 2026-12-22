@@ -1,18 +1,15 @@
 // ==========================================================
 // database/db.js — Unified Database Layer (Supabase Postgres + Local SQLite)
 // - When DATABASE_URL is set (Vercel / Supabase production): uses PostgreSQL via `pg`
-// - When DATABASE_URL is not set (local offline dev): uses SQLite via `better-sqlite3`
-//
-// Both modes expose the exact same simple async helpers:
-//   await db.get(sql, params)  -> single row or undefined
-//   await db.all(sql, params)  -> array of rows
-//   await db.run(sql, params)  -> { lastInsertRowid, changes }
-//   db.isUniqueError(err)      -> true on duplicate key errors
+// - When running on Vercel WITHOUT DATABASE_URL: never tries to open SQLite
+//   (Vercel's filesystem is read-only), and returns a clear 503 error on API calls
+// - When running locally WITHOUT DATABASE_URL: uses SQLite via `better-sqlite3`
 // ==========================================================
 
 const path = require('path');
 
 const USE_POSTGRES = Boolean(process.env.DATABASE_URL);
+const ON_VERCEL = Boolean(process.env.VERCEL);
 
 // Helper: Convert SQLite `?` placeholders into Postgres `$1, $2, ...`
 function toPgParams(sql) {
@@ -22,6 +19,7 @@ function toPgParams(sql) {
 
 let pgPool = null;
 let sqliteDb = null;
+let mode = 'unconfigured';
 
 if (USE_POSTGRES) {
   const { Pool } = require('pg');
@@ -32,7 +30,13 @@ if (USE_POSTGRES) {
       : { rejectUnauthorized: false },
     max: 5 // serverless-friendly pool size for Vercel + Supabase Pooler
   });
+  mode = 'supabase-postgres';
   console.log('Database mode: Supabase PostgreSQL (DATABASE_URL detected)');
+} else if (ON_VERCEL) {
+  mode = 'missing-database-url';
+  console.warn(
+    'WARNING: Running on Vercel without DATABASE_URL. Set DATABASE_URL in Vercel Environment Variables to connect Supabase PostgreSQL.'
+  );
 } else {
   const Database = require('better-sqlite3');
   const dbPath = path.join(__dirname, '..', 'campus_connect.db');
@@ -40,7 +44,6 @@ if (USE_POSTGRES) {
   sqliteDb.pragma('journal_mode = WAL');
   sqliteDb.pragma('foreign_keys = ON');
 
-  // Auto-create SQLite tables for local offline development
   sqliteDb.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -113,7 +116,16 @@ if (USE_POSTGRES) {
       FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
     );
   `);
+  mode = 'local-sqlite';
   console.log('Database mode: Local SQLite (campus_connect.db)');
+}
+
+function makeMissingDbError() {
+  const err = new Error(
+    'Supabase DATABASE_URL is missing in Vercel Environment Variables. Add DATABASE_URL and redeploy.'
+  );
+  err.status = 503;
+  return err;
 }
 
 // Fetch a single row
@@ -122,6 +134,7 @@ async function get(sql, params = []) {
     const res = await pgPool.query(toPgParams(sql), params);
     return res.rows[0];
   }
+  if (!sqliteDb) throw makeMissingDbError();
   return sqliteDb.prepare(sql).get(...params);
 }
 
@@ -131,6 +144,7 @@ async function all(sql, params = []) {
     const res = await pgPool.query(toPgParams(sql), params);
     return res.rows;
   }
+  if (!sqliteDb) throw makeMissingDbError();
   return sqliteDb.prepare(sql).all(...params);
 }
 
@@ -149,6 +163,7 @@ async function run(sql, params = []) {
       changes: res.rowCount || 0
     };
   }
+  if (!sqliteDb) throw makeMissingDbError();
   const info = sqliteDb.prepare(sql).run(...params);
   return {
     lastInsertRowid: info.lastInsertRowid,
@@ -156,12 +171,13 @@ async function run(sql, params = []) {
   };
 }
 
-// Run raw multi-statement schema SQL (used by seed/setup scripts)
+// Run raw multi-statement schema SQL
 async function exec(sql) {
   if (USE_POSTGRES) {
     await pgPool.query(sql);
     return;
   }
+  if (!sqliteDb) throw makeMissingDbError();
   sqliteDb.exec(sql);
 }
 
@@ -182,5 +198,6 @@ module.exports = {
   exec,
   close,
   isUniqueError,
-  isPostgres: USE_POSTGRES
+  isPostgres: USE_POSTGRES,
+  mode
 };
