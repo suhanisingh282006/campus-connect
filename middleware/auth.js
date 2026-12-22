@@ -1,7 +1,6 @@
 // ==========================================================
 // middleware/auth.js — JWT Verification & Role Guards
-// Protected API routes se pehle ye middleware token check karta hai
-// aur admin-only routes par student ko block kar deta hai.
+// Works seamlessly with both Supabase PostgreSQL and local SQLite.
 // ==========================================================
 
 const jwt = require('jsonwebtoken');
@@ -16,18 +15,17 @@ function extractToken(req) {
   return null;
 }
 
-// Helper: Token verify karke fresh user record DB se lao (without password_hash)
-function getUserFromToken(token) {
+// Helper: Token verify karke fresh common user profile DB se lao (without password_hash)
+async function getUserFromToken(token) {
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  return db
-    .prepare(
-      'SELECT id, name, email, branch, year, role, interests, created_at FROM users WHERE id = ?'
-    )
-    .get(decoded.userId);
+  return db.get(
+    'SELECT id, name, email, branch, year, role, interests, created_at FROM users WHERE id = ?',
+    [decoded.userId]
+  );
 }
 
 // Required Auth: Agar valid token nahi hai toh 401 return karega
-function authenticateToken(req, res, next) {
+async function authenticateToken(req, res, next) {
   const token = extractToken(req);
 
   if (!token) {
@@ -35,7 +33,7 @@ function authenticateToken(req, res, next) {
   }
 
   try {
-    const user = getUserFromToken(token);
+    const user = await getUserFromToken(token);
     if (!user) {
       return res.status(401).json({ error: 'User account not found. Please log in again.' });
     }
@@ -47,8 +45,7 @@ function authenticateToken(req, res, next) {
 }
 
 // Optional Auth: Agar token hai toh req.user attach karo, warna guest ki tarah continue karo
-// (Public club/event detail pages par is_joined / is_registered dikhane ke liye useful)
-function optionalAuth(req, res, next) {
+async function optionalAuth(req, res, next) {
   const token = extractToken(req);
   if (!token) {
     req.user = null;
@@ -56,8 +53,8 @@ function optionalAuth(req, res, next) {
   }
 
   try {
-    req.user = getUserFromToken(token) || null;
-  } catch (err) {
+    req.user = (await getUserFromToken(token)) || null;
+  } catch {
     req.user = null;
   }
   next();

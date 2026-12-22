@@ -10,6 +10,8 @@
 // Script idempotent hai: dobara run karne par duplicates nahi banenge.
 // ==========================================================
 
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const QRCode = require('qrcode');
@@ -960,19 +962,22 @@ const previousEventsData = [
 ];
 
 async function runSeed() {
-  console.log('Seeding Campus Connect (ABESEC) database...');
+  console.log(
+    `Seeding Campus Connect (ABESEC) database [${db.isPostgres ? 'Supabase PostgreSQL' : 'Local SQLite'}]...`
+  );
 
   // ---------- 1. Seed Default Admin & Demo Student ----------
   const adminEmail = 'admin@abes.ac.in';
   const studentEmail = 'student@abes.ac.in';
 
-  const insertUser = db.prepare(`
-    INSERT OR IGNORE INTO users (name, email, password_hash, branch, year, role, interests)
+  const insertUserSql = `
+    INSERT INTO users (name, email, password_hash, branch, year, role, interests)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
+    ON CONFLICT (email) DO NOTHING
+  `;
 
   const adminHash = await bcrypt.hash('Admin@123', SALT_ROUNDS);
-  insertUser.run(
+  await db.run(insertUserSql, [
     'ABESEC Campus Admin',
     adminEmail,
     adminHash,
@@ -980,10 +985,10 @@ async function runSeed() {
     'Faculty',
     'admin',
     ''
-  );
+  ]);
 
   const studentHash = await bcrypt.hash('Student@123', SALT_ROUNDS);
-  insertUser.run(
+  await db.run(insertUserSql, [
     'Aarav Sharma',
     studentEmail,
     studentHash,
@@ -991,24 +996,25 @@ async function runSeed() {
     '2nd Year',
     'student',
     'coding,ai-ml,photography,entrepreneurship'
-  );
+  ]);
 
-  const studentUser = db.prepare('SELECT * FROM users WHERE email = ?').get(studentEmail);
+  const studentUser = await db.get('SELECT * FROM users WHERE email = ?', [studentEmail]);
 
   // ---------- 2. Seed All 27 ABESEC Clubs ----------
-  const insertClub = db.prepare(`
-    INSERT OR IGNORE INTO clubs (
+  const insertClubSql = `
+    INSERT INTO clubs (
       name, slug, tagline, category, description, interest_tags,
       faculty_coordinator, student_head, core_team_json, contact_email,
       website_url, instagram_url, linkedin_url, other_platforms_json,
       recruitment_info, achievements_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
+    ON CONFLICT (slug) DO NOTHING
+  `;
 
   const slugToClubId = {};
 
   for (const club of clubsData) {
-    insertClub.run(
+    await db.run(insertClubSql, [
       club.name,
       club.slug,
       club.tagline,
@@ -1025,29 +1031,29 @@ async function runSeed() {
       JSON.stringify(club.other_platforms || []),
       club.recruitment_info || '',
       JSON.stringify(club.achievements || [])
-    );
+    ]);
 
-    const row = db.prepare('SELECT id FROM clubs WHERE slug = ?').get(club.slug);
+    const row = await db.get('SELECT id FROM clubs WHERE slug = ?', [club.slug]);
     if (row) {
       slugToClubId[club.slug] = row.id;
     }
   }
 
   // ---------- 3. Seed Upcoming & Previous Events ----------
-  const checkEvent = db.prepare('SELECT id FROM events WHERE club_id = ? AND title = ?');
-  const insertEvent = db.prepare(`
+  const checkEventSql = 'SELECT id FROM events WHERE club_id = ? AND title = ?';
+  const insertEventSql = `
     INSERT INTO events (
       club_id, title, description, event_date, venue, category, status,
       prize_pool, registration_link, winners_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
+  `;
 
   let upcomingCount = 0;
   for (const ev of upcomingEventsData) {
     const clubId = slugToClubId[ev.club_slug];
     if (!clubId) continue;
-    if (!checkEvent.get(clubId, ev.title)) {
-      insertEvent.run(
+    if (!(await db.get(checkEventSql, [clubId, ev.title]))) {
+      await db.run(insertEventSql, [
         clubId,
         ev.title,
         ev.description,
@@ -1058,7 +1064,7 @@ async function runSeed() {
         ev.prize_pool || '',
         ev.registration_link || '',
         '[]'
-      );
+      ]);
       upcomingCount++;
     }
   }
@@ -1067,8 +1073,8 @@ async function runSeed() {
   for (const ev of previousEventsData) {
     const clubId = slugToClubId[ev.club_slug];
     if (!clubId) continue;
-    if (!checkEvent.get(clubId, ev.title)) {
-      insertEvent.run(
+    if (!(await db.get(checkEventSql, [clubId, ev.title]))) {
+      await db.run(insertEventSql, [
         clubId,
         ev.title,
         ev.description,
@@ -1079,31 +1085,33 @@ async function runSeed() {
         '',
         '',
         JSON.stringify(ev.winners || [])
-      );
+      ]);
       previousCount++;
     }
   }
 
   // ---------- 4. Seed Demo Student Memberships & 1 Sample QR Ticket ----------
   if (studentUser) {
-    const insertMembership = db.prepare(`
-      INSERT OR IGNORE INTO club_memberships (user_id, club_id) VALUES (?, ?)
-    `);
-    ['abes-acm-student-chapter', 'gdg-on-campus-abesec'].forEach((slug) => {
+    const insertMembershipSql = `
+      INSERT INTO club_memberships (user_id, club_id) VALUES (?, ?)
+      ON CONFLICT (user_id, club_id) DO NOTHING
+    `;
+    for (const slug of ['abes-acm-student-chapter', 'gdg-on-campus-abesec']) {
       if (slugToClubId[slug]) {
-        insertMembership.run(studentUser.id, slugToClubId[slug]);
+        await db.run(insertMembershipSql, [studentUser.id, slugToClubId[slug]]);
       }
-    });
+    }
 
-    // Sample registration for NSS Blood Donation Drive so "My Registrations" shows a live QR pass immediately
-    const sampleEvent = db
-      .prepare("SELECT * FROM events WHERE title = ? AND status = 'upcoming'")
-      .get('Annual Blood Donation & Swachhta Drive');
+    const sampleEvent = await db.get(
+      "SELECT * FROM events WHERE title = ? AND status = 'upcoming'",
+      ['Annual Blood Donation & Swachhta Drive']
+    );
 
     if (sampleEvent) {
-      const existingReg = db
-        .prepare('SELECT id FROM event_registrations WHERE user_id = ? AND event_id = ?')
-        .get(studentUser.id, sampleEvent.id);
+      const existingReg = await db.get(
+        'SELECT id FROM event_registrations WHERE user_id = ? AND event_id = ?',
+        [studentUser.id, sampleEvent.id]
+      );
 
       if (!existingReg) {
         const ticketCode = `CC-ABES-${sampleEvent.id}-${studentUser.id}-${crypto
@@ -1126,17 +1134,18 @@ async function runSeed() {
           color: { dark: '#111827', light: '#FFFFFF' }
         });
 
-        db.prepare(
+        await db.run(
           `INSERT INTO event_registrations (user_id, event_id, ticket_code, qr_data_url)
-           VALUES (?, ?, ?, ?)`
-        ).run(studentUser.id, sampleEvent.id, ticketCode, qrDataUrl);
+           VALUES (?, ?, ?, ?)`,
+          [studentUser.id, sampleEvent.id, ticketCode, qrDataUrl]
+        );
       }
     }
   }
 
-  const totalClubs = db.prepare('SELECT COUNT(*) AS count FROM clubs').get().count;
-  const totalEvents = db.prepare('SELECT COUNT(*) AS count FROM events').get().count;
-  const totalUsers = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+  const totalClubs = Number((await db.get('SELECT COUNT(*) AS count FROM clubs')).count);
+  const totalEvents = Number((await db.get('SELECT COUNT(*) AS count FROM events')).count);
+  const totalUsers = Number((await db.get('SELECT COUNT(*) AS count FROM users')).count);
 
   console.log('Seed completed!');
   console.log(`- Total Clubs in DB: ${totalClubs} (Expected: 27)`);
@@ -1145,6 +1154,8 @@ async function runSeed() {
   console.log('Default Credentials:');
   console.log('  Admin   -> admin@abes.ac.in / Admin@123');
   console.log('  Student -> student@abes.ac.in / Student@123');
+
+  await db.close();
 }
 
 runSeed()

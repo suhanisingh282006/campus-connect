@@ -1,7 +1,7 @@
 // ==========================================================
 // routes/authRoutes.js — Signup, Login & Current User
-// Passwords bcrypt (10 rounds) se hash hote hain aur login/signup
-// par 7-day JWT token issue hota hai.
+// Common student/admin account stored in `users` table (shared by all 27 clubs).
+// Passwords bcrypt (10 rounds) se hash hote hain; login/signup par 7-day JWT milta hai.
 // ==========================================================
 
 const express = require('express');
@@ -50,7 +50,6 @@ router.post('/signup', async (req, res) => {
     const branch = String(req.body.branch || '').trim();
     const year = String(req.body.year || '').trim();
 
-    // Interests array ya comma-separated string dono support karo
     let interestsList = [];
     if (Array.isArray(req.body.interests)) {
       interestsList = req.body.interests
@@ -64,7 +63,6 @@ router.post('/signup', async (req, res) => {
     }
     const interestsStr = [...new Set(interestsList)].join(',');
 
-    // Basic validation
     if (!name || !email || !password || !branch || !year) {
       return res.status(400).json({
         error: 'Name, email, password, branch, and year are required.'
@@ -77,26 +75,22 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
     }
 
-    // Check if email already exists
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    const existing = await db.get('SELECT id FROM users WHERE email = ?', [email]);
     if (existing) {
       return res.status(409).json({
         error: 'An account with this email already exists. Please log in instead.'
       });
     }
 
-    // Hash password with bcrypt (10 salt rounds)
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // Role hamesha 'student' set hoga public signup se (security best practice)
-    const result = db
-      .prepare(
-        `INSERT INTO users (name, email, password_hash, branch, year, role, interests)
-         VALUES (?, ?, ?, ?, ?, 'student', ?)`
-      )
-      .run(name, email, passwordHash, branch, year, interestsStr);
+    const result = await db.run(
+      `INSERT INTO users (name, email, password_hash, branch, year, role, interests)
+       VALUES (?, ?, ?, ?, ?, 'student', ?)`,
+      [name, email, passwordHash, branch, year, interestsStr]
+    );
 
-    const newUser = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
+    const newUser = await db.get('SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
     const token = signToken(newUser);
 
     return res.status(201).json({
@@ -105,7 +99,7 @@ router.post('/signup', async (req, res) => {
       user: formatUser(newUser)
     });
   } catch (err) {
-    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    if (db.isUniqueError(err)) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
     console.error('Signup error:', err);
@@ -123,7 +117,7 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [email]);
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
